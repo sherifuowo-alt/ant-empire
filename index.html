@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -5,61 +6,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANT EMPIRE</title>
 <style>
-body{margin:0;background:#17251b;color:white;font-family:sans-serif;text-align:center;padding:16px}
-h1{color:#a9df8c}
-.panel{background:#293d2e;padding:18px;border-radius:14px;margin:14px auto;max-width:420px}
-.ant{font-size:65px}
-button{background:#a9df8c;border:0;border-radius:10px;padding:13px;margin:6px;font-size:16px;font-weight:bold}
-.resource{font-size:18px;line-height:1.8}
+body{background:#17251a;color:white;text-align:center;font-family:sans-serif;padding:15px}
+h1{color:#a5e878}
+.resources{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+#map{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:350px;margin:20px auto}
+.tile{aspect-ratio:1;background:#426b38;border:2px solid #789b55;border-radius:8px;display:grid;place-items:center;font-size:25px}
+.base{background:#b07836}.enemy{background:#783b35}
+button{background:#83bd52;border:0;border-radius:8px;padding:12px;margin:5px;font-size:16px}
 </style>
 </head>
 <body>
 <h1>🐜 ANT EMPIRE</h1>
-<p>巨大昆虫帝国を築き上げろ！</p>
-<div class="panel">
-<div class="ant">🐜</div>
-<h2>女王アリの帝国</h2>
-<p>ここから君の帝国の歴史が始まる。</p>
+<p>巨大昆虫の帝国を築こう！</p>
+<div class="resources">
+<span>🍖 食料：<b id="food">100</b></span>
+<span>🪵 木材：<b id="wood">100</b></span>
+<span>🪨 石材：<b id="stone">100</b></span>
 </div>
-<div class="panel">
-<h2>📦 帝国の資源</h2>
-<div class="resource">
-🍖 食料：<span id="food">100</span><br>
-🪵 木材：<span id="wood">100</span><br>
-🪨 石材：<span id="stone">50</span>
-</div>
-</div>
-<div class="panel">
-<h2>⚔️ 軍隊</h2>
-<p>兵隊アリ：<span id="ants">10</span>匹</p>
-<button onclick="train()">兵隊アリを5匹育成（食料20・木材10）</button>
-</div>
-<div class="panel">
-<h2>🌳 帝国の活動</h2>
-<button onclick="gather()">資源を採集する</button>
-<p id="message">帝国を発展させよう！</p>
-</div>
+<h2>🌍 ワールドマップ</h2>
+<div id="map"></div>
+<p id="message">自分のアリの巣を守ろう！</p>
+<button onclick="gather()">資源を集める</button>
+<button onclick="train()">アリを訓練する</button>
+<p>🐜 アリの兵士：<b id="ants">5</b></p>
 <script>
-let food=100,wood=100,stone=50,ants=10;
+let food=100,wood=100,stone=100,ants=5;
+const tiles=["🌲","🌲","🌿","🪨","🌲","🌿","🌲","🌿","🌲","🌿","🪨","🌿","🏰","🌿","🌲","🌲","🌿","🌲","🌿","🌿","🌿","🪨","🌲","🌿","👹"];
+const map=document.getElementById("map");
+tiles.forEach((item,i)=>{
+ const tile=document.createElement("div");
+ tile.className="tile";
+ if(i===12)tile.classList.add("base");
+ if(i===24)tile.classList.add("enemy");
+ tile.textContent=item;
+ map.appendChild(tile);
+});
 function update(){
-document.getElementById('food').textContent=food;
-document.getElementById('wood').textContent=wood;
-document.getElementById('stone').textContent=stone;
-document.getElementById('ants').textContent=ants;
+ document.getElementById("food").textContent=food;
+ document.getElementById("wood").textContent=wood;
+ document.getElementById("stone").textContent=stone;
+ document.getElementById("ants").textContent=ants;
 }
 function gather(){
-food+=20;wood+=15;stone+=5;
-document.getElementById('message').textContent='資源を採集した！';
-update();
+ food+=20;wood+=20;stone+=10;update();
+ document.getElementById("message").textContent="資源を集めた！";
 }
 function train(){
-if(food>=20&&wood>=10){
-food-=20;wood-=10;ants+=5;
-document.getElementById('message').textContent='兵隊アリが5匹誕生した！';
-}else{
-document.getElementById('message').textContent='資源が足りない！';
-}
-update();
+ if(food>=20&&wood>=10){
+  food-=20;wood-=10;ants++;update();
+  document.getElementById("message").textContent="新しいアリの兵士が誕生した！";
+ }else{
+  document.getElementById("message").textContent="資源が足りない！";
+ }
 }
 </script>
 </body>
