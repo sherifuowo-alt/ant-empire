@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANT EMPIRE</title>
+<style>
+body{margin:0;background:#17251b;color:white;font-family:sans-serif;text-align:center;padding:16px}
+h1{color:#a9df8c}
+.panel{background:#293d2e;padding:18px;border-radius:14px;margin:14px auto;max-width:420px}
+.ant{font-size:65px}
+button{background:#a9df8c;border:0;border-radius:10px;padding:13px;margin:6px;font-size:16px;font-weight:bold}
+.resource{font-size:18px;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>🐜 ANT EMPIRE</h1>
+<p>巨大昆虫帝国を築き上げろ！</p>
+<div class="panel">
+<div class="ant">🐜</div>
+<h2>女王アリの帝国</h2>
+<p>ここから君の帝国の歴史が始まる。</p>
+</div>
+<div class="panel">
+<h2>📦 帝国の資源</h2>
+<div class="resource">
+🍖 食料：<span id="food">100</span><br>
+🪵 木材：<span id="wood">100</span><br>
+🪨 石材：<span id="stone">50</span>
+</div>
+</div>
+<div class="panel">
+<h2>⚔️ 軍隊</h2>
+<p>兵隊アリ：<span id="ants">10</span>匹</p>
+<button onclick="train()">兵隊アリを5匹育成（食料20・木材10）</button>
+</div>
+<div class="panel">
+<h2>🌳 帝国の活動</h2>
+<button onclick="gather()">資源を採集する</button>
+<p id="message">帝国を発展させよう！</p>
+</div>
+<script>
+let food=100,wood=100,stone=50,ants=10;
+function update(){
+document.getElementById('food').textContent=food;
+document.getElementById('wood').textContent=wood;
+document.getElementById('stone').textContent=stone;
+document.getElementById('ants').textContent=ants;
+}
+function gather(){
+food+=20;wood+=15;stone+=5;
+document.getElementById('message').textContent='資源を採集した！';
+update();
+}
+function train(){
+if(food>=20&&wood>=10){
+food-=20;wood-=10;ants+=5;
+document.getElementById('message').textContent='兵隊アリが5匹誕生した！';
+}else{
+document.getElementById('message').textContent='資源が足りない！';
+}
+update();
+}
+</script>
+</body>
+</html>
