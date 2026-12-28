@@ -1,74 +1,130 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ANT EMPIRE</title>
 <style>
-body{margin:0;background:#17251b;color:white;font-family:sans-serif;text-align:center;padding:12px}
-h1{color:#a9df8c}.panel{background:#293d2e;padding:14px;border-radius:14px;margin:12px auto;max-width:520px}
-button{background:#a9df8c;color:#17251b;border:0;border-radius:9px;padding:10px;margin:4px;font-weight:bold}
-#map{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;max-width:440px;margin:auto}
-.tile{aspect-ratio:1;background:#567b43;border-radius:8px;font-size:25px;padding:0}
-.small{font-size:13px;color:#d7e5d2}
+body {
+  background: #17251a;
+  color: white;
+  font-family: sans-serif;
+  text-align: center;
+  padding: 15px;
+}
+h1 { color: #a5e878; }
+.resources {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 20px;
+}
+#map {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  max-width: 350px;
+  margin: 20px auto;
+}
+.tile {
+  aspect-ratio: 1;
+  background: #426b38;
+  border: 2px solid #789b55;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+.base { background: #b07836; }
+.enemy { background: #783b35; }
+button {
+  background: #83bd52;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 5px;
+  font-size: 16px;
+}
 </style>
 </head>
 <body>
+
 <h1>🐜 ANT EMPIRE</h1>
-<p>巨大昆虫帝国を築き上げろ！</p>
-<div class="panel">
-<h3>📦 帝国の資源</h3>
-🍖 食料 <span id="food">100</span>　
-🪵 木材 <span id="wood">100</span>　
-🪨 石材 <span id="stone">50</span>
+<p>巨大昆虫の帝国を築こう！</p>
+
+<div class="resources">
+  <span>🍖 食料：<b id="food">100</b></span>
+  <span>🪵 木材：<b id="wood">100</b></span>
+  <span>🪨 石材：<b id="stone">100</b></span>
 </div>
-<div class="panel">
-<h3>🌍 ワールドマップ</h3>
-<p class="small">部隊を選び、隣のマスを押して移動しよう！</p>
+
+<h2>🌍 ワールドマップ</h2>
 <div id="map"></div>
-<p id="status">部隊を選択してください。</p>
-</div>
-<div class="panel">
-<h3>🐜 軍隊</h3>
-<p>兵隊アリ：<span id="ants">10</span>匹</p>
-<button onclick="train()">兵隊アリを5匹育成（食料20・木材10）</button>
-<button onclick="gather()">資源を採集する</button>
-</div>
-<div class="panel"><h3>🏰 帝国情報</h3><p id="info">自分の巣を守り、領土を広げよう！</p></div>
+
+<p id="message">自分のアリの巣を守ろう！</p>
+
+<button onclick="gather()">資源を集める</button>
+<button onclick="train()">アリを訓練する</button>
+
+<p>🐜 アリの兵士：<b id="ants">5</b></p>
+
 <script>
-let food=100,wood=100,stone=50,ants=10;
-let unit={x:1,y:2},selected=false,enemyAlive=true;
-let tiles=[['🌲','🌲','🌳','🪨','🌲'],['🌳','🌿','🌿','🌿','🌲'],['🌿','🐜','🌿','👾','🌿'],['🪨','🌿','🌲','🌿','🪨'],['🌲','🌳','🌿','🌲','🌳']];
-function draw(){
-let map=document.getElementById('map');map.innerHTML='';
-for(let y=0;y<5;y++)for(let x=0;x<5;x++){
-let b=document.createElement('button');b.className='tile';
-let symbol=tiles[y][x];
-if(x===unit.x&&y===unit.y)symbol='🐜';
-if(x===1&&y===2)symbol='🏰';
-if(enemyAlive&&x===3&&y===2)symbol='👾';
-b.textContent=symbol;b.onclick=()=>tap(x,y);map.appendChild(b);
+let food = 100;
+let wood = 100;
+let stone = 100;
+let ants = 5;
+
+const tiles = [
+"🌲","🌲","🌿","🪨","🌲",
+"🌿","🌲","🌿","🌲","🌿",
+"🪨","🌿","🏰","🌿","🌲",
+"🌲","🌿","🌲","🌿","🌿",
+"🌿","🪨","🌲","🌿","👹"
+];
+
+const map = document.getElementById("map");
+
+tiles.forEach((item, i) => {
+  const tile = document.createElement("div");
+  tile.className = "tile";
+  if (i === 12) tile.classList.add("base");
+  if (i === 24) tile.classList.add("enemy");
+  tile.textContent = item;
+  map.appendChild(tile);
+});
+
+function update() {
+  document.getElementById("food").textContent = food;
+  document.getElementById("wood").textContent = wood;
+  document.getElementById("stone").textContent = stone;
+  document.getElementById("ants").textContent = ants;
 }
-document.getElementById('food').textContent=food;
-document.getElementById('wood').textContent=wood;
-document.getElementById('stone').textContent=stone;
-document.getElementById('ants').textContent=ants;
+
+function gather() {
+  food += 20;
+  wood += 20;
+  stone += 10;
+  update();
+  document.getElementById("message").textContent =
+    "資源を集めた！";
 }
-function tap(x,y){
-if(!selected){selected=true;document.getElementById('status').textContent='移動先を選んでね！';return;}
-if(Math.abs(x-unit.x)+Math.abs(y-unit.y)>1){document.getElementById('status').textContent='隣のマスを選んでね！';return;}
-if(enemyAlive&&x===3&&y===2){
-if(ants>=5){ants-=5;enemyAlive=false;food+=40;document.getElementById('status').textContent='勝利！敵の巣を攻略した！食料40を獲得！';}
-else document.getElementById('status').textContent='兵隊アリが5匹必要！';
-}else{unit={x,y};document.getElementById('status').textContent='部隊が移動した！';}
-selected=false;draw();
+
+function train() {
+  if (food >= 20 && wood >= 10) {
+    food -= 20;
+    wood -= 10;
+    ants++;
+    update();
+    document.getElementById("message").textContent =
+      "新しいアリの兵士が誕生した！";
+  } else {
+    document.getElementById("message").textContent =
+      "資源が足りない！";
+  }
 }
-function train(){
-if(food>=20&&wood>=10){food-=20;wood-=10;ants+=5;document.getElementById('info').textContent='兵隊アリが5匹誕生！';}
-else document.getElementById('info').textContent='資源が足りない！';draw();
-}
-function gather(){food+=20;wood+=15;stone+=5;document.getElementById('info').textContent='資源を採集した！';draw();}
-draw();
 </script>
+
 </body>
 </html>
